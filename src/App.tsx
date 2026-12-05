@@ -54,6 +54,22 @@ function App() {
           <p className = "mt-3 text-xs text-[#A3A9B5]">
               タップで候補から外す/戻す({characters.length}人)
           </p>
+
+          <div className= "mt-3 grid grid-cols-4 gap-3 lg:grid-cols-6">
+            {characters.map((character) => (
+              <button
+                key = {character.id}
+                type = "button"
+                className = {
+                  character.isExcluded
+                    ? 'flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
+                    : 'flex aspect-square items-center justify-center rounded-xl border border-[#3A4252] bg-[#2B3240] text-xs text-[#EDEFF3]'
+                }
+              >
+                {character.name}
+              </button>
+            ))}
+          </div>
         </section>
 
       </main>
