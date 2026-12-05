@@ -73,6 +73,13 @@ function App() {
         </section>
 
       </main>
+
+      <button
+        type  =  "button"
+        className = "fixed bottom-6 right-5 h-20 w-20 rounded-full bg-[#E0A84A] text-base font-bold text-[#121419] shadow-lg lg:bottom-8 lg:right-8 lg:h-24 lg:w-24 lg:text-lg"
+      >
+        回す
+      </button>
     </div>
   )
 }
