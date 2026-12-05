@@ -11,8 +11,29 @@ function App() {
       </header>
 
       <main className = "flex flex-col gap-6 px-4 pb-32 lg:flex-row lg:px-12">
-        <section className = "rounded-2xl border border-[#23272F] bg-[#171A20] p-6 lg:flex-1">
-          ルーレット
+        <section className = "flex flex-col items-center gap-3 rounded-2xl border border-[#23272F] bg-[#171A20] py-8 lg:flex-1">
+          <div className = "text-[#E0A84A]">▼</div>
+
+          <div className = "flex w-full items-center justify-center gap-2 overflow-hidden">
+            {characters.slice(0, 7).map((character, index) => (
+              <div
+                key = {character.id}
+                className = {
+                  index === 3
+                    ? 'flex h-28 w-24 shrink-0 items-center justify-center rounded-xl border-2 border-[#E0A84A] bg-[#2B3240] text-sm'
+                    : 'flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs text-[#A3A9B5]'
+                  }
+                >
+                  {character.name}
+                </div>
+              ))}
+            </div>
+
+            <div className = "text-[#E0A84A]">▲</div>
+
+            <p className = "text-[#A3A9B5]">
+              当たり：<span className = "text-lg front-bold text-[#EDEFF3]">{characters[3].name}</span>
+            </p>
         </section>
 
         <section className = "lg:flex-[1.3]">
