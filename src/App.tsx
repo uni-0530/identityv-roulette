@@ -37,8 +37,25 @@ function App() {
         </section>
 
         <section className = "lg:flex-[1.3]">
-          条件と写真一覧：{characters.length}人
+          <div className = "flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2E37] pb-3">
+              <label className = "flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                <input type = "checkbox" defaultChecked className = "h-5 w-5 accent-[#E0A84A]"/>
+                出たキャラを除外する
+              </label>
+
+              <button
+                type = "button"
+                className = "min-h-11 rounded-lg border border-[#3A3F4A] bg-[#1E222B] px-4 text-sm"
+              >
+                リセット
+              </button>
+          </div>
+
+          <p className = "mt-3 text-xs text-[#A3A9B5]">
+              タップで候補から外す/戻す({characters.length}人)
+          </p>
         </section>
+
       </main>
     </div>
   )
