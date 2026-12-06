@@ -1,6 +1,27 @@
+import { useState } from 'react'
 import { characters } from './characters'
 
 function App() {
+  const [characterList, setCharacterList] = useState(characters)
+
+  const toggleCharacter = (id: number) => {
+    setCharacterList(
+      characterList.map((character) =>
+        character.id === id
+          ? { ...character, isExcluded: !character.isExcluded }
+          : character
+      )
+    )
+  }
+
+  const [excludeAfterSpin, setExcludeAfterSpin] = useState(true)
+
+  const resetCharacters = () => {
+    setCharacterList(
+      characterList.map((character) => ({ ...character, isExcluded: false}))
+    )
+  }
+
   return(
     <div className = "min-h-screen bg-[#121419] text-[#EDEFF3]">
       <header className = "flex items-center gap-3 p-5">
@@ -39,12 +60,18 @@ function App() {
         <section className = "lg:flex-[1.3]">
           <div className = "flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2E37] pb-3">
               <label className = "flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-                <input type = "checkbox" defaultChecked className = "h-5 w-5 accent-[#E0A84A]"/>
+                <input 
+                  type = "checkbox"
+                  checked = {excludeAfterSpin}
+                  onChange = {() => setExcludeAfterSpin(!excludeAfterSpin)}
+                  className = "h-5 w-5 accent-[#E0A84A]"
+                />
                 出たキャラを除外する
               </label>
 
               <button
                 type = "button"
+                onClick = {resetCharacters}
                 className = "min-h-11 rounded-lg border border-[#3A3F4A] bg-[#1E222B] px-4 text-sm"
               >
                 リセット
@@ -56,10 +83,11 @@ function App() {
           </p>
 
           <div className= "mt-3 grid grid-cols-4 gap-3 lg:grid-cols-6">
-            {characters.map((character) => (
+            {characterList.map((character) => (
               <button
                 key = {character.id}
                 type = "button"
+                onClick = {() => toggleCharacter(character.id)}
                 className = {
                   character.isExcluded
                     ? 'flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
