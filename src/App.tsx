@@ -1,5 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useAnimate } from 'motion/react'
 import { characters, type Character } from './characters'
+
+const CARD_WIDTH = 80
+const GAP = 8
+const STEP = CARD_WIDTH + GAP
+const PAD_CARDS = 8   
+const SPIN_CARDS = 48 
+
+const position = (index: number) => -(index * STEP + CARD_WIDTH / 2)
 
 function App() {
   const [characterList, setCharacterList] = useState(characters)
@@ -22,34 +31,72 @@ function App() {
     )
   }
 
-  const [winner, setWinner] = useState < Character | null > (null)
-  const [message,setMessage] = useState('')
+  const [winner, setWinner] = useState<Character | null>(null)
+  const [message, setMessage] = useState('')
 
-  const spin = () => {
+  const [scope, animate] = useAnimate()
+  const [reel, setReel] = useState<Character[]>(Array.from({ length: 3 }, () => characters).flat())
+  const [isSpinning, setIsSpinning] = useState(false)
+
+  const spin = async () => {
+    if (isSpinning) return
+
     const candidates = characterList.filter((character) => !character.isExcluded)
-
     if (candidates.length === 0) {
       setMessage('キャラがいません')
       return
     }
 
     const picked = candidates[Math.floor(Math.random() * candidates.length)]
-    setWinner(picked)
     setMessage('')
+    setIsSpinning(true)
 
+    const n = candidates.length
+    const pad = Math.ceil(PAD_CARDS / n)
+    const loops = Math.ceil(SPIN_CARDS / n)
+    const pickedIndex = candidates.findIndex((character) => character.id === picked.id)
+    const winnerIndex = winner ? candidates.findIndex((character) => character.id === winner.id) : -1
+
+    const startIndex = (pad + loops) * n + Math.max(winnerIndex, 0)
+    const targetIndex = pad * n + pickedIndex
+
+    setReel(Array.from({ length: pad * 2 + loops + 1 }, () => candidates).flat())
+
+    await animate(
+      scope.current,
+      { x: [position(startIndex), position(targetIndex)] },
+      { duration: 5, ease: [0.33, 1, 0.68, 1] }
+    )
+
+    setWinner(picked)
     if (excludeAfterSpin) {
-      setCharacterList(
-        characterList.map((character) =>
-          character.id === picked.id ? { ...character, isExcluded: true } : character
+      setCharacterList((list) =>
+        list.map((character) =>
+          character.id === picked.id ? { ...character, isExcluded:true } : character
         )
       )
     }
+    setIsSpinning(false)
   }
 
-  const centerIndex = winner ? characterList.findIndex((character) => character.id === winner.id) : 0
-  const strip = [-3, -2, -1, 0, 1, 2, 3].map(
-    (offset) => characterList[(centerIndex + offset + characterList.length) % characterList.length]
-  )
+    useEffect(() => {
+    if (isSpinning) return
+
+    const visible = characterList.filter(
+      (character) => !character.isExcluded || character.id === winner?.id
+    )
+    if (visible.length === 0) {
+      setReel([])
+      return
+    }
+
+    const n = visible.length
+    const pad = Math.ceil(PAD_CARDS / n)
+    const centerIndex = winner ? visible.findIndex((character) => character.id === winner.id) : 0
+
+    setReel(Array.from({ length: pad * 2 + 1 }, () => visible).flat())
+    scope.current.style.transform = `translateX(${position(pad * n + Math.max(centerIndex, 0))}px)`
+  }, [characterList, winner, isSpinning])
 
   return(
     <div className = "min-h-screen bg-[#121419] text-[#EDEFF3]">
@@ -64,27 +111,31 @@ function App() {
         <section className = "flex flex-col items-center gap-3 rounded-2xl border border-[#23272F] bg-[#171A20] py-8 lg:flex-1">
           <div className = "text-[#E0A84A]">▼</div>
 
-          <div className = "flex w-full items-center justify-center gap-2 overflow-hidden">
-            {strip.map((character, index) => (
-              <div
-                key = {character.id}
-                className = {
-                  index === 3
-                    ? 'flex h-28 w-24 shrink-0 items-center justify-center rounded-xl border-2 border-[#E0A84A] bg-[#2B3240] text-sm'
-                    : 'flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs text-[#A3A9B5]'
-                  }
-                >
-                  {character.name}
-                </div>
-              ))}
+          <div className = "relative h-28 w-full overflow-hidden">
+            <div
+              ref = {scope}
+              className = "absolute inset-y-0 left-1/2 flex items-center gap-2"
+              style = {{ transform: `translateX(${position(characters.length)}px)` }}
+              >
+                {reel.map((character, index) => (
+                  <div
+                    key = {`${index}-${character.id}`}
+                    className = "flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
+                  >
+                    {character.name}
+                  </div>
+                ))}
+              </div>
+              
+              <div className = "pointer-events-none absolute inset-y-0 left-1/2 my-auto h-24 w-24 -translate-x-1/2 rounded-2xl border-2 border-[#E0A84A]" />
             </div>
 
-            <div className = "text-[#E0A84A]">▲</div>
+          <div className = "text-[#E0A84A]">▲</div>
 
-            <p className = "text-[#A3A9B5]">
-              当たり：<span className = "text-lg font-bold text-[#EDEFF3]">{winner ? winner.name : 'まだ回していません'}</span>
-            </p>
-            {message && <p className = "text-sm text-[#E8806F]">{message}</p>}
+          <p className = "text-[#A3A9B5]">
+            当たり：<span className = "text-lg font-bold text-[#EDEFF3]">{isSpinning ? '…' : winner ? winner.name : 'まだ回していません'}</span>
+          </p>
+          {message && <p className = "text-sm text-[#E8806F]">{message}</p>}
 
         </section>
 
