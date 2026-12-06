@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { characters } from './characters'
+import { characters, type Character } from './characters'
 
 function App() {
   const [characterList, setCharacterList] = useState(characters)
@@ -22,6 +22,35 @@ function App() {
     )
   }
 
+  const [winner, setWinner] = useState < Character | null > (null)
+  const [message,setMessage] = useState('')
+
+  const spin = () => {
+    const candidates = characterList.filter((character) => !character.isExcluded)
+
+    if (candidates.length === 0) {
+      setMessage('キャラがいません')
+      return
+    }
+
+    const picked = candidates[Math.floor(Math.random() * candidates.length)]
+    setWinner(picked)
+    setMessage('')
+
+    if (excludeAfterSpin) {
+      setCharacterList(
+        characterList.map((character) =>
+          character.id === picked.id ? { ...character, isExcluded: true } : character
+        )
+      )
+    }
+  }
+
+  const centerIndex = winner ? characterList.findIndex((character) => character.id === winner.id) : 0
+  const strip = [-3, -2, -1, 0, 1, 2, 3].map(
+    (offset) => characterList[(centerIndex + offset + characterList.length) % characterList.length]
+  )
+
   return(
     <div className = "min-h-screen bg-[#121419] text-[#EDEFF3]">
       <header className = "flex items-center gap-3 p-5">
@@ -36,7 +65,7 @@ function App() {
           <div className = "text-[#E0A84A]">▼</div>
 
           <div className = "flex w-full items-center justify-center gap-2 overflow-hidden">
-            {characters.slice(0, 7).map((character, index) => (
+            {strip.map((character, index) => (
               <div
                 key = {character.id}
                 className = {
@@ -53,8 +82,10 @@ function App() {
             <div className = "text-[#E0A84A]">▲</div>
 
             <p className = "text-[#A3A9B5]">
-              当たり：<span className = "text-lg front-bold text-[#EDEFF3]">{characters[3].name}</span>
+              当たり：<span className = "text-lg font-bold text-[#EDEFF3]">{winner ? winner.name : 'まだ回していません'}</span>
             </p>
+            {message && <p className = "text-sm text-[#E8806F]">{message}</p>}
+
         </section>
 
         <section className = "lg:flex-[1.3]">
@@ -104,6 +135,7 @@ function App() {
 
       <button
         type  =  "button"
+        onClick = {spin}
         className = "fixed bottom-6 right-5 h-20 w-20 rounded-full bg-[#E0A84A] text-base font-bold text-[#121419] shadow-lg lg:bottom-8 lg:right-8 lg:h-24 lg:w-24 lg:text-lg"
       >
         回す
