@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAnimate } from 'motion/react'
 import { characters, type Character } from './characters'
 import { fetchState, updateCharacter, resetAllCharacters, updateSettings } from './api'
+import { playTick, playClick, playStop, isMuted, setMuted } from './sound'
 
 const CARD_WIDTH = 112
 const GAP = 8
@@ -15,6 +16,7 @@ function App() {
   const [characterList, setCharacterList] = useState(characters)
 
   const toggleCharacter = (id: number) => {
+    playClick()
     const target = characterList.find((character) => character.id === id)
     if (target) updateCharacter(id, !target.isExcluded)
     setCharacterList(
@@ -29,6 +31,7 @@ function App() {
   const [excludeAfterSpin, setExcludeAfterSpin] = useState(true)
 
   const resetCharacters = () => {
+    playClick()
     resetAllCharacters()
     setCharacterList(
       characterList.map((character) => ({ ...character, isExcluded: false}))
@@ -41,6 +44,13 @@ function App() {
   const [scope, animate] = useAnimate()
   const [reel, setReel] = useState<Character[]>(Array.from({ length: 3 }, () => characters).flat())
   const [isSpinning, setIsSpinning] = useState(false)
+  const [muted, setMutedState] = useState(isMuted())
+
+  const toggleMute = () => {
+    setMuted(!muted)
+    setMutedState(!muted)
+    if (muted) playClick()
+  }
   
   useEffect(() => {
     fetchState().then((state) => {
@@ -61,6 +71,7 @@ function App() {
     const picked = candidates[Math.floor(Math.random() * candidates.length)]
     setMessage('')
     setIsSpinning(true)
+    playClick()
 
     const n = candidates.length
     const pad = Math.ceil(PAD_CARDS / n)
@@ -72,11 +83,20 @@ function App() {
 
     setReel(Array.from({ length: totalLoops }, () => candidates).flat())
 
-    await animate(
-      scope.current,
-      { x: [position(startIndex), position(targetIndex)] },
-      { duration: 5, ease: [0.33, 1, 0.68, 1] }
-    )
+    let lastIndex = startIndex
+    await animate(position(startIndex), position(targetIndex), {
+      duration: 5,
+      ease: [0.33, 1, 0.68, 1],
+      onUpdate: (x) => {
+        scope.current.style.transform = `translateX(${x}px)`
+        const index = Math.round((-x - CARD_WIDTH / 2) / STEP)
+        if (index !== lastIndex) {
+          lastIndex = index
+          playTick()
+        }
+      },
+    })
+    playStop()
 
     setWinner(picked)
     if (excludeAfterSpin) {
@@ -110,12 +130,22 @@ function App() {
   }, [characterList, winner, isSpinning])
 
   return(
-    <div className = "min-h-screen bg-[#121419] text-[#EDEFF3]">
+    <div className = "min-h-screen bg-[#121419] bg-[radial-gradient(ellipse_at_top,#2a2f3a_0%,#14161b_55%,#0a0b0e_100%)] bg-fixed text-[#EDEFF3]">
       <header className = "flex items-center gap-3 p-5">
-        <h1 className = "p-5 text-xl font-bold">キャラピック　ルーレット</h1>
+        <h1 className = "font-mincho text-2xl font-bold tracking-wider text-[#D9B26A]">キャラピック　ルーレット</h1>
         <span className  = "rounded-full border border-[#E0A84A] px-3 py-1 text-xs text-[#E0A84A]">
           サバイバー
         </span>
+
+                <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={muted ? '音をオンにする' : '音をオフにする'}
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#3A3F4A] bg-[#1E222B] text-lg transition hover:border-[#D9B26A]"
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+
       </header>
 
       <main className = "flex flex-col gap-6 px-4 pb-32 lg:flex-row lg:px-12">
@@ -131,7 +161,7 @@ function App() {
                 {reel.map((character, index) => (
                   <div
                     key = {`${index}-${character.id}`}
-                    className = "flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
+                    className = "relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
                   >
                     {character.image ? (
                       <img
@@ -143,6 +173,7 @@ function App() {
                     ) : (
                       character.name
                     )}
+                    <span className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_14px_rgba(0,0,0,0.85)]" />
                   </div>
                 ))}
               </div>
@@ -159,7 +190,7 @@ function App() {
           <div className = "text-[#E0A84A]">▲</div>
 
           <p className = "text-[#A3A9B5]">
-            当たり：<span className = "text-lg font-bold text-[#EDEFF3]">{isSpinning ? '…' : winner ? winner.name : 'まだ回していません'}</span>
+            当たり：<span className = "font-mincho text-lg font-bold text-[#EDEFF3]">{isSpinning ? '…' : winner ? winner.name : '...'}</span>
           </p>
           {message && <p className = "text-sm text-[#E8806F]">{message}</p>}
 
@@ -172,6 +203,7 @@ function App() {
                   type = "checkbox"
                   checked = {excludeAfterSpin}
                     onChange = {() => {
+                      playClick()
                       setExcludeAfterSpin(!excludeAfterSpin)
                       updateSettings(!excludeAfterSpin)
                     }}
@@ -184,7 +216,7 @@ function App() {
                 type = "button"
                 onClick = {resetCharacters}
                 disabled = {isSpinning}
-                className = "min-h-11 rounded-lg border border-[#3A3F4A] bg-[#1E222B] px-4 text-sm disabled:opacity-40"
+                className = "min-h-11 rounded-lg border border-[#3A3F4A] bg-[#1E222B] px-4 text-sm disabled:opacity-40 transition enabled:hover:border-[#D9B26A] enabled:hover:text-[#D9B26A] enabled:hover:shadow-[0_0_12px_rgba(217,178,106,0.4)]"
               >
                 リセット
               </button>
@@ -203,8 +235,8 @@ function App() {
                 disabled = {isSpinning}
                 className = {
                   character.isExcluded
-                    ? 'overflow-hidden flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
-                    : 'overflow-hidden flex aspect-square items-center justify-center rounded-xl border border-[#3A4252] bg-[#2B3240] text-xs text-[#EDEFF3]'
+                    ? 'relative overflow-hidden flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
+                    : 'relative overflow-hidden flex aspect-square items-center justify-center rounded-xl border border-[#3A4252] bg-[#2B3240] text-xs text-[#EDEFF3] transition enabled:hover:border-[#D9B26A] enabled:hover:shadow-[0_0_12px_rgba(217,178,106,0.6)]'
                 }
               >
                 {character.image ? (
@@ -217,6 +249,7 @@ function App() {
                 ) : (
                   character.name
                 )}
+                <span className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_18px_rgba(0,0,0,0.85)]" />
               </button>
             ))}
           </div>
@@ -227,9 +260,9 @@ function App() {
       <button
         type  =  "button"
         onClick = {spin}
-        className = "fixed bottom-6 right-5 h-20 w-20 rounded-full bg-[#E0A84A] text-base font-bold text-[#121419] shadow-lg lg:bottom-8 lg:right-8 lg:h-24 lg:w-24 lg:text-lg"
+        className = "fixed bottom-6 right-5 h-20 w-20 rounded-full bg-[#E0A84A] text-base font-bold text-[#121419] shadow-lg lg:bottom-8 lg:right-8 lg:h-24 lg:w-24 lg:text-lg transition hover:scale-105 hover:shadow-[0_0_24px_rgba(224,168,74,0.7)] active:scale-95"
       >
-        回す
+        pick
       </button>
     </div>
   )
