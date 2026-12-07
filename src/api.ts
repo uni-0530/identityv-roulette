@@ -16,6 +16,7 @@ type SettingsRow = {
 const toCharacter = (row: CharacterRow): Character => ({
   id: row.id,
   name: row.name,
+  image: row.image,
   isExcluded: row.is_excluded === 1,
 })
 

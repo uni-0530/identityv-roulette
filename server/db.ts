@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
+import { survivors } from './survivors.ts'
 
 export const db = new DatabaseSync('roulette.db')
 
@@ -21,8 +22,8 @@ db.exec(`
 
     if (row.count === 0) {
         const insert = db.prepare('INSERT INTO characters (id, name, image, side) VALUES (?, ?, ?, ?)')
-        for (let i =1; i <= 12; i++) {
-            insert.run(i, `キャラ${i}`, '', 'survivor')
-        }
-        db.exec('INSERT INTO settings (id, exclude_after_spin) VALUES (1, 1)')
-    }
+        survivors.forEach((survivor, index) => {
+            insert.run(index + 1, survivor.name, survivor.image, 'survivor')
+        })
+        db.exec('INSERT OR IGNORE INTO settings (id, exclude_after_spin) VALUES (1, 1)')
+}

@@ -132,9 +132,17 @@ function App() {
                 {reel.map((character, index) => (
                   <div
                     key = {`${index}-${character.id}`}
-                    className = "flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
+                    className = "flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
                   >
-                    {character.name}
+                    {character.image ? (
+                      <img
+                        src={`/characters/${character.image}`}
+                        alt={character.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      character.name
+                    )}
                   </div>
                 ))}
               </div>
@@ -183,7 +191,7 @@ function App() {
           </div>
 
           <p className = "mt-3 text-xs text-[#A3A9B5]">
-              タップで候補から外す/戻す({characters.length}人)
+              タップで候補から外す/戻す({characterList.length}人)
           </p>
 
           <div className= "mt-3 grid grid-cols-4 gap-3 lg:grid-cols-6">
@@ -195,11 +203,19 @@ function App() {
                 disabled = {isSpinning}
                 className = {
                   character.isExcluded
-                    ? 'flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
-                    : 'flex aspect-square items-center justify-center rounded-xl border border-[#3A4252] bg-[#2B3240] text-xs text-[#EDEFF3]'
+                    ? 'overflow-hidden flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
+                    : 'overflow-hidden flex aspect-square items-center justify-center rounded-xl border border-[#3A4252] bg-[#2B3240] text-xs text-[#EDEFF3]'
                 }
               >
-                {character.name}
+                {character.image ? (
+                  <img
+                    src={`/characters/${character.image}`}
+                    alt={character.name}
+                    className={character.isExcluded ? 'h-full w-full object-cover grayscale opacity-40' : 'h-full w-full object-cover'}
+                  />
+                ) : (
+                  character.name
+                )}
               </button>
             ))}
           </div>
