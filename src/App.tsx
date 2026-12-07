@@ -160,7 +160,8 @@ function App() {
               <button
                 type = "button"
                 onClick = {resetCharacters}
-                className = "min-h-11 rounded-lg border border-[#3A3F4A] bg-[#1E222B] px-4 text-sm"
+                disabled = {isSpinning}
+                className = "min-h-11 rounded-lg border border-[#3A3F4A] bg-[#1E222B] px-4 text-sm disabled:opacity-40"
               >
                 リセット
               </button>
@@ -176,6 +177,7 @@ function App() {
                 key = {character.id}
                 type = "button"
                 onClick = {() => toggleCharacter(character.id)}
+                disabled = {isSpinning}
                 className = {
                   character.isExcluded
                     ? 'flex aspect-square items-center justify-center rounded-xl border border-[#262A31] bg-[#1A1C21] text-xs text-[#5C616B]'
