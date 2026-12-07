@@ -111,7 +111,7 @@ function App() {
         <section className = "flex flex-col items-center gap-3 rounded-2xl border border-[#23272F] bg-[#171A20] py-8 lg:flex-1">
           <div className = "text-[#E0A84A]">▼</div>
 
-          <div className = "relative h-28 w-full overflow-hidden">
+          <div className = "relative h-36 w-full overflow-hidden">
             <div
               ref = {scope}
               className = "absolute inset-y-0 left-1/2 flex items-center gap-2"
@@ -127,8 +127,14 @@ function App() {
                 ))}
               </div>
               
-              <div className = "pointer-events-none absolute inset-y-0 left-1/2 my-auto h-24 w-24 -translate-x-1/2 rounded-2xl border-2 border-[#E0A84A]" />
-            </div>
+              <div 
+                className = {
+                  winner && !isSpinning
+                    ? 'pointer-events-none absolute inset-y-0 left-1/2 my-auto h-24 w-24 -translate-x-1/2 scale-110 rounded-2xl border-2 border-[#E0A84A] shadow-[0_0_24px_rgba(224,168,74,0.8)] transition duration-300'
+                    : 'pointer-events-none absolute inset-y-0 left-1/2 my-auto h-24 w-24 -translate-x-1/2 rounded-2xl border-2 border-[#E0A84A] transition duration-300'
+                }
+              />
+          </div>
 
           <div className = "text-[#E0A84A]">▲</div>
 
