@@ -3,7 +3,7 @@ import { useAnimate } from 'motion/react'
 import { characters, type Character } from './characters'
 import { fetchState, updateCharacter, resetAllCharacters, updateSettings } from './api'
 
-const CARD_WIDTH = 80
+const CARD_WIDTH = 112
 const GAP = 8
 const STEP = CARD_WIDTH + GAP
 const PAD_CARDS = 8   
@@ -64,14 +64,13 @@ function App() {
 
     const n = candidates.length
     const pad = Math.ceil(PAD_CARDS / n)
-    const loops = Math.ceil(SPIN_CARDS / n)
     const pickedIndex = candidates.findIndex((character) => character.id === picked.id)
-    const winnerIndex = winner ? candidates.findIndex((character) => character.id === winner.id) : -1
 
-    const startIndex = (pad + loops) * n + Math.max(winnerIndex, 0)
     const targetIndex = pad * n + pickedIndex
+    const startIndex = targetIndex + SPIN_CARDS
+    const totalLoops = Math.ceil((startIndex + PAD_CARDS) / n) + 1
 
-    setReel(Array.from({ length: pad * 2 + loops + 1 }, () => candidates).flat())
+    setReel(Array.from({ length: totalLoops }, () => candidates).flat())
 
     await animate(
       scope.current,
@@ -120,10 +119,10 @@ function App() {
       </header>
 
       <main className = "flex flex-col gap-6 px-4 pb-32 lg:flex-row lg:px-12">
-        <section className = "flex flex-col items-center gap-3 rounded-2xl border border-[#23272F] bg-[#171A20] py-8 lg:flex-1">
+        <section className = "flex flex-col items-center gap-3 rounded-2xl border border-[#23272F] bg-[#171A20] py-8 lg:flex-1 lg:sticky lg:top-6 lg:self-start">
           <div className = "text-[#E0A84A]">▼</div>
 
-          <div className = "relative h-36 w-full overflow-hidden">
+          <div className = "relative h-44 w-full overflow-hidden">
             <div
               ref = {scope}
               className = "absolute inset-y-0 left-1/2 flex items-center gap-2"
@@ -132,12 +131,13 @@ function App() {
                 {reel.map((character, index) => (
                   <div
                     key = {`${index}-${character.id}`}
-                    className = "flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
+                    className = "flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2A2E37] bg-[#1E222B] text-xs"
                   >
                     {character.image ? (
                       <img
                         src={`/characters/${character.image}`}
                         alt={character.name}
+                        draggable={false}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -150,8 +150,8 @@ function App() {
               <div 
                 className = {
                   winner && !isSpinning
-                    ? 'pointer-events-none absolute inset-y-0 left-1/2 my-auto h-24 w-24 -translate-x-1/2 scale-110 rounded-2xl border-2 border-[#E0A84A] shadow-[0_0_24px_rgba(224,168,74,0.8)] transition duration-300'
-                    : 'pointer-events-none absolute inset-y-0 left-1/2 my-auto h-24 w-24 -translate-x-1/2 rounded-2xl border-2 border-[#E0A84A] transition duration-300'
+                    ? 'pointer-events-none absolute inset-y-0 left-1/2 my-auto h-32 w-32 -translate-x-1/2 scale-110 rounded-2xl border-2 border-[#E0A84A] shadow-[0_0_24px_rgba(224,168,74,0.8)] transition duration-300'
+                    : 'pointer-events-none absolute inset-y-0 left-1/2 my-auto h-32 w-32 -translate-x-1/2 rounded-2xl border-2 border-[#E0A84A] transition duration-300'
                 }
               />
           </div>
@@ -194,7 +194,7 @@ function App() {
               タップで候補から外す/戻す({characterList.length}人)
           </p>
 
-          <div className= "mt-3 grid grid-cols-4 gap-3 lg:grid-cols-6">
+          <div className= "mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8">
             {characterList.map((character) => (
               <button
                 key = {character.id}
@@ -211,6 +211,7 @@ function App() {
                   <img
                     src={`/characters/${character.image}`}
                     alt={character.name}
+                    draggable={false}
                     className={character.isExcluded ? 'h-full w-full object-cover grayscale opacity-40' : 'h-full w-full object-cover'}
                   />
                 ) : (
