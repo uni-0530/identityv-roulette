@@ -53,10 +53,14 @@ function App() {
   }
   
   useEffect(() => {
-    fetchState().then((state) => {
-      setCharacterList(state.characters)
-      setExcludeAfterSpin(state.excludeAfterSpin)
-    })
+    fetchState()
+      .then((state) => {
+        setCharacterList(state.characters)
+        setExcludeAfterSpin(state.excludeAfterSpin)
+      })
+      .catch(() => {
+        setMessage('データを読み込めませんでした。\nサーバーが動いているか確認してください')
+      })
   }, [])
 
   const spin = async () => {
@@ -131,9 +135,9 @@ function App() {
 
   return(
     <div className = "min-h-screen bg-[#121419] bg-[radial-gradient(ellipse_at_top,#2a2f3a_0%,#14161b_55%,#0a0b0e_100%)] bg-fixed text-[#EDEFF3]">
-      <header className = "flex items-center gap-3 p-5">
-        <h1 className = "font-mincho text-2xl font-bold tracking-wider text-[#D9B26A]">キャラピック　ルーレット</h1>
-        <span className  = "rounded-full border border-[#E0A84A] px-3 py-1 text-xs text-[#E0A84A]">
+      <header className = "flex items-center gap-2 px-4 py-4 sm:gap-3 sm:p-5">
+        <h1 className = "font-mincho whitespace-nowrap text-lg font-bold tracking-wider text-[#D9B26A] sm:text-2xl">キャラピック　ルーレット</h1>
+        <span className  = "shrink-0 whitespace-nowrap rounded-full border border-[#E0A84A] px-3 py-1 text-xs text-[#E0A84A]">
           サバイバー
         </span>
 
@@ -190,9 +194,9 @@ function App() {
           <div className = "text-[#E0A84A]">▲</div>
 
           <p className = "text-[#A3A9B5]">
-            当たり：<span className = "font-mincho text-lg font-bold text-[#EDEFF3]">{isSpinning ? '…' : winner ? winner.name : '...'}</span>
+            キャラ：<span className = "font-mincho text-lg font-bold text-[#EDEFF3]">{isSpinning ? '…' : winner ? winner.name : '...'}</span>
           </p>
-          {message && <p className = "text-sm text-[#E8806F]">{message}</p>}
+          {message && <p className = "whitespace-pre-line text-center text-sm text-[#E8806F]">{message}</p>}
 
         </section>
 

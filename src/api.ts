@@ -22,6 +22,7 @@ const toCharacter = (row: CharacterRow): Character => ({
 
 export const fetchState = async () => {
   const res = await fetch('/api/state')
+  if (!res.ok) throw new Error('読み込みに失敗しました')
   const data: { characters: CharacterRow[]; settings: SettingsRow } = await res.json()
   return {
     characters: data.characters.map(toCharacter),
