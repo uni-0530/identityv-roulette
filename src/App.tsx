@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAnimate } from 'motion/react'
 import { characters, type Character } from './characters'
+import { fetchState, updateCharacter, resetAllCharacters, updateSettings } from './api'
 
 const CARD_WIDTH = 80
 const GAP = 8
@@ -14,6 +15,8 @@ function App() {
   const [characterList, setCharacterList] = useState(characters)
 
   const toggleCharacter = (id: number) => {
+    const target = characterList.find((character) => character.id === id)
+    if (target) updateCharacter(id, !target.isExcluded)
     setCharacterList(
       characterList.map((character) =>
         character.id === id
@@ -26,6 +29,7 @@ function App() {
   const [excludeAfterSpin, setExcludeAfterSpin] = useState(true)
 
   const resetCharacters = () => {
+    resetAllCharacters()
     setCharacterList(
       characterList.map((character) => ({ ...character, isExcluded: false}))
     )
@@ -37,6 +41,13 @@ function App() {
   const [scope, animate] = useAnimate()
   const [reel, setReel] = useState<Character[]>(Array.from({ length: 3 }, () => characters).flat())
   const [isSpinning, setIsSpinning] = useState(false)
+  
+  useEffect(() => {
+    fetchState().then((state) => {
+      setCharacterList(state.characters)
+      setExcludeAfterSpin(state.excludeAfterSpin)
+    })
+  }, [])
 
   const spin = async () => {
     if (isSpinning) return
@@ -70,6 +81,7 @@ function App() {
 
     setWinner(picked)
     if (excludeAfterSpin) {
+      updateCharacter(picked.id, true)
       setCharacterList((list) =>
         list.map((character) =>
           character.id === picked.id ? { ...character, isExcluded:true } : character
@@ -151,7 +163,10 @@ function App() {
                 <input 
                   type = "checkbox"
                   checked = {excludeAfterSpin}
-                  onChange = {() => setExcludeAfterSpin(!excludeAfterSpin)}
+                    onChange = {() => {
+                      setExcludeAfterSpin(!excludeAfterSpin)
+                      updateSettings(!excludeAfterSpin)
+                    }}
                   className = "h-5 w-5 accent-[#E0A84A]"
                 />
                 出たキャラを除外する
