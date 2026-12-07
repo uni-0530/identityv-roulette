@@ -134,7 +134,7 @@ function App() {
   }, [characterList, winner, isSpinning])
 
   return(
-    <div className = "min-h-screen bg-[#121419] bg-[radial-gradient(ellipse_at_top,#2a2f3a_0%,#14161b_55%,#0a0b0e_100%)] bg-fixed text-[#EDEFF3]">
+    <div className = "min-h-screen bg-[#121419] bg-[radial-gradient(ellipse_at_top,#2a2f3a_0%,#14161b_55%,#0a0b0e_100%)] bg-fixed text-[#EDEFF3] select-none">
       <header className = "flex items-center gap-2 px-4 py-4 sm:gap-3 sm:p-5">
         <h1 className = "font-mincho whitespace-nowrap text-lg font-bold tracking-wider text-[#D9B26A] sm:text-2xl">キャラピック　ルーレット</h1>
         <span className  = "shrink-0 whitespace-nowrap rounded-full border border-[#E0A84A] px-3 py-1 text-xs text-[#E0A84A]">

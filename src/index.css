@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+
+html,
+body {
+  background-color: #0a0b0e;
+}
+
 @theme {
   --font-mincho: 'Shippori Mincho', serif;
 }
